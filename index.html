@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apprendre les verbes irréguliers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        .flash {
+            animation: flash 0.3s;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .verb-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: white;
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #667eea;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .option-btn.correct {
+            background: #4CAF50;
+            color: white;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+        }
+
+        .input-answer {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: 1.3em;
+            border: 3px solid white;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .input-answer:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+
+        .submit-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 30px;
+        }
+
+        .correct-feedback {
+            color: #4CAF50;
+        }
+
+        .incorrect-feedback {
+            color: #f44336;
+        }
+
+        .group-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .translation-hint {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .multi-input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-label {
+            color: white;
+            font-weight: bold;
+            min-width: 120px;
+            font-size: 1.1em;
+        }
+
+        .small-input {
+            flex: 1;
+            padding: 12px;
+            font-size: 1.1em;
+            border: 3px solid white;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .small-input:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <h1>🎮 Verbes Irréguliers</h1>
+        <p class="subtitle">Apprends en t'amusant !</p>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="changeMode('qcm')">QCM 🎯</button>
+            <button class="mode-btn" onclick="changeMode('write')">Écriture ✍️</button>
+            <button class="mode-btn" onclick="changeMode('complete')">Compléter 📝</button>
+            <button class="mode-btn" onclick="changeMode('translation')">Traduction 🌍</button>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-number" id="correct">0</div>
+                <div>Correct ✓</div>
+            </div>
+            <div class="score-item">
+                <div class="score-number" id="total">0</div>
+                <div>Total</div>
+            </div>
+            <div class="score-item">
+                <div class="score-number" id="streak">0</div>
+                <div>Série 🔥</div>
+            </div>
+        </div>
+
+        <div class="card" id="card">
+            <div class="group-badge" id="groupBadge"></div>
+            <div class="verb-display" id="verbDisplay"></div>
+            <div class="question" id="question"></div>
+            <div id="answerArea"></div>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="controls">
+            <button class="btn" onclick="nextQuestion()">Suivant ➜</button>
+            <button class="btn" onclick="resetGame()">Recommencer 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const verbs = [
+            {group: "Groupe 1", infinitive: "BE", past: "WAS/WERE", participle: "BEEN", translation: "être"},
+            {group: "Groupe 1", infinitive: "DO", past: "DID", participle: "DONE", translation: "faire"},
+            {group: "Groupe 1", infinitive: "HAVE", past: "HAD", participle: "HAD", translation: "avoir"},
+            {group: "Groupe 1", infinitive: "COME", past: "CAME", participle: "COME", translation: "venir"},
+            {group: "Groupe 1", infinitive: "GET", past: "GOT", participle: "GOT", translation: "obtenir"},
+            {group: "Groupe 1", infinitive: "GO", past: "WENT", participle: "GONE", translation: "aller"},
+            {group: "Groupe 1", infinitive: "MAKE", past: "MADE", participle: "MADE", translation: "faire/fabriquer"},
+            {group: "Groupe 1", infinitive: "SAY", past: "SAID", participle: "SAID", translation: "dire"},
+            {group: "Groupe 1", infinitive: "TELL", past: "TOLD", participle: "TOLD", translation: "raconter"},
+            {group: "Groupe 2", infinitive: "HEAR", past: "HEARD", participle: "HEARD", translation: "entendre"},
+            {group: "Groupe 2", infinitive: "SEE", past: "SAW", participle: "SEEN", translation: "voir"},
+            {group: "Groupe 2", infinitive: "SMELL", past: "SMELT", participle: "SMELT", translation: "sentir"},
+            {group: "Groupe 3", infinitive: "COST", past: "COST", participle: "COST", translation: "coûter"},
+            {group: "Groupe 3", infinitive: "CUT", past: "CUT", participle: "CUT", translation: "couper"},
+            {group: "Groupe 3", infinitive: "HIT", past: "HIT", participle: "HIT", translation: "frapper"},
+            {group: "Groupe 3", infinitive: "HURT", past: "HURT", participle: "HURT", translation: "blesser"},
+            {group: "Groupe 3", infinitive: "LET", past: "LET", participle: "LET", translation: "laisser"},
+            {group: "Groupe 3", infinitive: "PUT", past: "PUT", participle: "PUT", translation: "mettre"},
+            {group: "Groupe 3", infinitive: "READ", past: "READ", participle: "READ", translation: "lire"},
+            {group: "Groupe 3", infinitive: "SHUT", past: "SHUT", participle: "SHUT", translation: "fermer"},
+            {group: "Groupe 4", infinitive: "BITE", past: "BIT", participle: "BITTEN", translation: "mordre"},
+            {group: "Groupe 4", infinitive: "BREAK", past: "BROKE", participle: "BROKEN", translation: "casser"},
+            {group: "Groupe 4", infinitive: "CHOOSE", past: "CHOSE", participle: "CHOSEN", translation: "choisir"},
+            {group: "Groupe 4", infinitive: "DRIVE", past: "DROVE", participle: "DRIVEN", translation: "conduire"},
+            {group: "Groupe 4", infinitive: "EAT", past: "ATE", participle: "EATEN", translation: "manger"},
+            {group: "Groupe 4", infinitive: "FALL", past: "FELL", participle: "FALLEN", translation: "tomber"},
+            {group: "Groupe 4", infinitive: "GIVE", past: "GAVE", participle: "GIVEN", translation: "donner"},
+            {group: "Groupe 4", infinitive: "FORGET", past: "FORGOT", participle: "FORGOTTEN", translation: "oublier"},
+            {group: "Groupe 4", infinitive: "FORGIVE", past: "FORGAVE", participle: "FORGIVEN", translation: "pardonner"},
+            {group: "Groupe 4", infinitive: "FREEZE", past: "FROZE", participle: "FROZEN", translation: "geler"},
+            {group: "Groupe 4", infinitive: "HIDE", past: "HID", participle: "HIDDEN", translation: "cacher"},
+            {group: "Groupe 4", infinitive: "RIDE", past: "RODE", participle: "RIDDEN", translation: "chevaucher"},
+            {group: "Groupe 4", infinitive: "RISE", past: "ROSE", participle: "RISEN", translation: "se lever"},
+            {group: "Groupe 4", infinitive: "SHAKE", past: "SHOOK", participle: "SHAKEN", translation: "secouer"},
+            {group: "Groupe 4", infinitive: "SPEAK", past: "SPOKE", participle: "SPOKEN", translation: "parler"},
+            {group: "Groupe 4", infinitive: "STEAL", past: "STOLE", participle: "STOLEN", translation: "voler"},
+            {group: "Groupe 4", infinitive: "TAKE", past: "TOOK", participle: "TAKEN", translation: "prendre"},
+            {group: "Groupe 4", infinitive: "WAKE", past: "WOKE", participle: "WOKEN", translation: "réveiller"},
+            {group: "Groupe 4", infinitive: "WRITE", past: "WROTE", participle: "WRITTEN", translation: "écrire"},
+            {group: "Groupe 5", infinitive: "BEGIN", past: "BEGAN", participle: "BEGUN", translation: "commencer"},
+            {group: "Groupe 5", infinitive: "DRINK", past: "DRANK", participle: "DRUNK", translation: "boire"},
+            {group: "Groupe 5", infinitive: "RING", past: "RANG", participle: "RUNG", translation: "sonner"},
+            {group: "Groupe 5", infinitive: "SING", past: "SANG", participle: "SUNG", translation: "chanter"},
+            {group: "Groupe 5", infinitive: "SWING", past: "SWUNG", participle: "SWUNG", translation: "balancer"},
+            {group: "Groupe 5", infinitive: "SWIM", past: "SWAM", participle: "SWUM", translation: "nager"},
+            {group: "Groupe 6", infinitive: "BLOW", past: "BLEW", participle: "BLOWN", translation: "souffler"},
+            {group: "Groupe 6", infinitive: "DRAW", past: "DREW", participle: "DRAWN", translation: "dessiner"},
+            {group: "Groupe 6", infinitive: "FLY", past: "FLEW", participle: "FLOWN", translation: "voler"},
+            {group: "Groupe 6", infinitive: "GROW", past: "GREW", participle: "GROWN", translation: "grandir"},
+            {group: "Groupe 6", infinitive: "KNOW", past: "KNEW", participle: "KNOWN", translation: "savoir"},
+            {group: "Groupe 6", infinitive: "THROW", past: "THREW", participle: "THROWN", translation: "lancer"},
+            {group: "Groupe 7", infinitive: "BRING", past: "BROUGHT", participle: "BROUGHT", translation: "apporter"},
+            {group: "Groupe 7", infinitive: "BUY", past: "BOUGHT", participle: "BOUGHT", translation: "acheter"},
+            {group: "Groupe 7", infinitive: "CATCH", past: "CAUGHT", participle: "CAUGHT", translation: "attraper"},
+            {group: "Groupe 7", infinitive: "FIGHT", past: "FOUGHT", participle: "FOUGHT", translation: "combattre"},
+            {group: "Groupe 7", infinitive: "TEACH", past: "TAUGHT", participle: "TAUGHT", translation: "enseigner"},
+            {group: "Groupe 7", infinitive: "THINK", past: "THOUGHT", participle: "THOUGHT", translation: "penser"},
+            {group: "Groupe 8", infinitive: "STAND", past: "STOOD", participle: "STOOD", translation: "se tenir debout"},
+            {group: "Groupe 8", infinitive: "UNDERSTAND", past: "UNDERSTOOD", participle: "UNDERSTOOD", translation: "comprendre"},
+            {group: "Groupe 9", infinitive: "BLEED", past: "BLED", participle: "BLED", translation: "saigner"},
+            {group: "Groupe 9", infinitive: "FEED", past: "FED", participle: "FED", translation: "nourrir"},
+            {group: "Groupe 9", infinitive: "FEEL", past: "FELT", participle: "FELT", translation: "sentir/ressentir"},
+            {group: "Groupe 9", infinitive: "KEEP", past: "KEPT", participle: "KEPT", translation: "garder"},
+            {group: "Groupe 9", infinitive: "MEET", past: "MET", participle: "MET", translation: "rencontrer"},
+            {group: "Groupe 9", infinitive: "SLEEP", past: "SLEPT", participle: "SLEPT", translation: "dormir"},
+            {group: "Groupe 9", infinitive: "SWEEP", past: "SWEPT", participle: "SWEPT", translation: "balayer"},
+            {group: "Groupe 10", infinitive: "BUILD", past: "BUILT", participle: "BUILT", translation: "construire"},
+            {group: "Groupe 10", infinitive: "LEND", past: "LENT", participle: "LENT", translation: "prêter"},
+            {group: "Groupe 10", infinitive: "SEND", past: "SENT", participle: "SENT", translation: "envoyer"},
+            {group: "Groupe 10", infinitive: "SPEND", past: "SPENT", participle: "SPENT", translation: "dépenser"},
+            {group: "Groupe 11", infinitive: "BURN", past: "BURNT", participle: "BURNT", translation: "brûler"},
+            {group: "Groupe 11", infinitive: "DREAM", past: "DREAMT", participle: "DREAMT", translation: "rêver"},
+            {group: "Groupe 11", infinitive: "LEARN", past: "LEARNT", participle: "LEARNT", translation: "apprendre"},
+            {group: "Groupe 11", infinitive: "LEAVE", past: "LEFT", participle: "LEFT", translation: "partir/quitter"},
+            {group: "Groupe 11", infinitive: "LIGHT", past: "LIT", participle: "LIT", translation: "allumer"},
+            {group: "Groupe 11", infinitive: "LOSE", past: "LOST", participle: "LOST", translation: "perdre"},
+            {group: "Groupe 11", infinitive: "MEAN", past: "MEANT", participle: "MEANT", translation: "signifier"},
+            {group: "Groupe 11", infinitive: "SHOOT", past: "SHOT", participle: "SHOT", translation: "tirer"},
+            {group: "Groupe 11", infinitive: "SIT", past: "SAT", participle: "SAT", translation: "s'asseoir"},
+            {group: "Groupe 11", infinitive: "SPELL", past: "SPELT", participle: "SPELT", translation: "épeler"},
+            {group: "Groupe 12", infinitive: "BECOME", past: "BECAME", participle: "BECOME", translation: "devenir"},
+            {group: "Groupe 12", infinitive: "FIND", past: "FOUND", participle: "FOUND", translation: "trouver"},
+            {group: "Groupe 12", infinitive: "HANG", past: "HUNG", participle: "HUNG", translation: "accrocher"},
+            {group: "Groupe 12", infinitive: "HOLD", past: "HELD", participle: "HELD", translation: "tenir"},
+            {group: "Groupe 12", infinitive: "LAY", past: "LAID", participle: "LAID", translation: "poser"},
+            {group: "Groupe 12", infinitive: "LIE", past: "LAY", participle: "LAIN", translation: "s'allonger"},
+            {group: "Groupe 12", infinitive: "PAY", past: "PAID", participle: "PAID", translation: "payer"},
+            {group: "Groupe 12", infinitive: "RUN", past: "RAN", participle: "RUN", translation: "courir"},
+            {group: "Groupe 12", infinitive: "SELL", past: "SOLD", participle: "SOLD", translation: "vendre"},
+            {group: "Groupe 12", infinitive: "SHINE", past: "SHONE", participle: "SHONE", translation: "briller"},
+            {group: "Groupe 12", infinitive: "SHOW", past: "SHOWED", participle: "SHOWN", translation: "montrer"},
+            {group: "Groupe 12", infinitive: "WEAR", past: "WORE", participle: "WORN", translation: "porter"},
+            {group: "Groupe 12", infinitive: "WIN", past: "WON", participle: "WON", translation: "gagner"}
+        ];
+
+        let score = {correct: 0, total: 0, streak: 0};
+        let currentVerb = null;
+        let correctAnswer = null;
+        let answered = false;
+        let currentMode = 'qcm';
+
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animation = `confetti-fall ${2 + Math.random() * 2}s linear`;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 30);
+            }
+        }
+
+        function flashScreen() {
+            document.body.classList.add('flash');
+            setTimeout(() => document.body.classList.remove('flash'), 300);
+        }
+
+        function shakeContainer() {
+            const container = document.getElementById('mainContainer');
+            container.classList.add('shake');
+            setTimeout(() => container.classList.remove('shake'), 500);
+        }
+
+        function normalizeAnswer(answer) {
+            return answer.toUpperCase().trim().replace(/\s+/g, '').replace(/\//g, '');
+        }
+
+        function isAnswerCorrect(userAnswer, correctAnswer) {
+            const normalized = normalizeAnswer(userAnswer);
+            const correct = normalizeAnswer(correctAnswer);
+            
+            if (normalized === correct) return true;
+            
+            const distance = levenshteinDistance(normalized, correct);
+            const maxLength = Math.max(normalized.length, correct.length);
+            const similarity = 1 - (distance / maxLength);
+            
+            return similarity >= 0.75;
+        }
+
+        function levenshteinDistance(a, b) {
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) {
+                matrix[i] = [i];
+            }
+            for (let j = 0; j <= a.length; j++) {
+                matrix[0][j] = j;
+            }
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j] + 1
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function changeMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            answered = false;
+            document.getElementById('feedback').textContent = '';
+            
+            currentVerb = verbs[Math.floor(Math.random() * verbs.length)];
+            
+            document.getElementById('groupBadge').textContent = currentVerb.group;
+            
+            if (currentMode === 'qcm') {
+                showQCMQuestion();
+            } else if (currentMode === 'write') {
+                showWriteQuestion();
+            } else if (currentMode === 'complete') {
+                showCompleteQuestion();
+            } else if (currentMode === 'translation') {
+                showTranslationQuestion();
+            }
+        }
+
+        function showQCMQuestion() {
+            const questionType = Math.floor(Math.random() * 3);
+            let given, question, answer;
+            
+            if (questionType === 0) {
+                given = currentVerb.infinitive;
+                question = "Quel est le prétérit (past simple) ?";
+                answer = currentVerb.past;
+            } else if (questionType === 1) {
+                given = currentVerb.infinitive;
+                question = "Quel est le participe passé ?";
+                answer = currentVerb.participle;
+            } else {
+                given = currentVerb.past;
+                question = "Quel est l'infinitif ?";
+                answer = currentVerb.infinitive;
+            }
+            
+            correctAnswer = answer;
+            
+            const wrongAnswers = [];
+            while (wrongAnswers.length < 3) {
+                const randomVerb = verbs[Math.floor(Math.random() * verbs.length)];
+                let wrongAns;
+                if (questionType === 0) wrongAns = randomVerb.past;
+                else if (questionType === 1) wrongAns = randomVerb.participle;
+                else wrongAns = randomVerb.infinitive;
+                
+                if (wrongAns !== answer && !wrongAnswers.includes(wrongAns)) {
+                    wrongAnswers.push(wrongAns);
+                }
+            }
+            
+            const allOptions = shuffle([answer, ...wrongAnswers]);
+            
+            document.getElementById('verbDisplay').textContent = given;
+            document.getElementById('question').textContent = question;
+            
+            const answerArea = document.getElementById('answerArea');
+            answerArea.innerHTML = `
+                <div class="translation-hint">📖 ${currentVerb.translation}</div>
+                <div class="options" id="options"></div>
+            `;
+            
+            const optionsDiv = document.getElementById('options');
+            allOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswerQCM(opt, btn);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function showWriteQuestion() {
+            const questionType = Math.floor(Math.random() * 3);
+            let question, answer;
+            
+            if (questionType === 0) {
+                question = `Écris le prétérit de "${currentVerb.infinitive}"`;
+                answer = currentVerb.past;
+            } else if (questionType === 1) {
+                question = `Écris le participe passé de "${currentVerb.infinitive}"`;
+                answer = currentVerb.participle;
+            } else {
+                question = `Écris l'infinitif de "${currentVerb.past}"`;
+                answer = currentVerb.infinitive;
+            }
+            
+            correctAnswer = answer;
+            
+            document.getElementById('verbDisplay').textContent = '✍️';
+            document.getElementById('question').textContent = question;
+            
+            const answerArea = document.getElementById('answerArea');
+            answerArea.innerHTML = `
+                <div class="translation-hint">📖 ${currentVerb.translation}</div>
+                <input type="text" class="input-answer" id="userInput" placeholder="Ta réponse...">
+                <button class="submit-btn" onclick="checkAnswerWrite()">Valider ✓</button>
+            `;
+            
+            setTimeout(() => {
+                const input = document.getElementById('userInput');
+                if (input) {
+                    input.focus();
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && !answered) checkAnswerWrite();
+                    });
+                }
+            }, 100);
+        }
+
+        function showCompleteQuestion() {
+            document.getElementById('verbDisplay').textContent = '📝';
+            document.getElementById('question').textContent = `Complète les 3 formes du verbe`;
+            
+            const answerArea = document.getElementById('answerArea');
+            answerArea.innerHTML = `
+                <div class="translation-hint">📖 ${currentVerb.translation}</div>
+                <div class="multi-input-container">
+                    <div class="input-group">
+                        <span class="input-label">Infinitif:</span>
+                        <input type="text" class="small-input" id="input1" placeholder="...">
+                    </div>
+                    <div class="input-group">
+                        <span class="input-label">Prétérit:</span>
+                        <input type="text" class="small-input" id="input2" placeholder="...">
+                    </div>
+                    <div class="input-group">
+                        <span class="input-label">Participe:</span>
+                        <input type="text" class="small-input" id="input3" placeholder="...">
+                    </div>
+                </div>
+                <button class="submit-btn" style="margin-top: 20px;" onclick="checkAnswerComplete()">Valider ✓</button>
+            `;
+            
+            correctAnswer = {
+                infinitive: currentVerb.infinitive,
+                past: currentVerb.past,
+                participle: currentVerb.participle
+            };
+            
+            setTimeout(() => {
+                const input1 = document.getElementById('input1');
+                if (input1) input1.focus();
+            }, 100);
+        }
+
+        function showTranslationQuestion() {
+            const questionType = Math.floor(Math.random() * 2);
+            let question, answer, display;
+            
+            if (questionType === 0) {
+                question = `Quelle est la traduction en français ?`;
+                display = currentVerb.infinitive;
+                answer = currentVerb.translation;
+            } else {
+                question = `Quel est le verbe anglais (infinitif) ?`;
+                display = currentVerb.translation;
+                answer = currentVerb.infinitive;
+            }
+            
+            correctAnswer = answer;
+            
+            document.getElementById('verbDisplay').textContent = display;
+            document.getElementById('question').textContent = question;
+            
+            const answerArea = document.getElementById('answerArea');
+            answerArea.innerHTML = `
+                <input type="text" class="input-answer" id="userInput" placeholder="Ta réponse...">
+                <button class="submit-btn" onclick="checkAnswerWrite()">Valider ✓</button>
+            `;
+            
+            setTimeout(() => {
+                const input = document.getElementById('userInput');
+                if (input) {
+                    input.focus();
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && !answered) checkAnswerWrite();
+                    });
+                }
+            }, 100);
+        }
+
+        function checkAnswerQCM(selected, btn) {
+            if (answered) return;
+            answered = true;
+            
+            score.total++;
+            
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(b => b.style.pointerEvents = 'none');
+            
+            if (normalizeAnswer(selected) === normalizeAnswer(correctAnswer)) {
+                btn.classList.add('correct');
+                score.correct++;
+                score.streak++;
+                document.getElementById('feedback').textContent = '✓ Parfait ! 🎉';
+                document.getElementById('feedback').className = 'feedback correct-feedback';
+                createConfetti();
+                flashScreen();
+            } else {
+                btn.classList.add('incorrect');
+                score.streak = 0;
+                shakeContainer();
+                allButtons.forEach(b => {
+                    if (normalizeAnswer(b.textContent) === normalizeAnswer(correctAnswer)) {
+                        b.classList.add('correct');
+                    }
+                });
+                document.getElementById('feedback').textContent = `✗ C'était : ${correctAnswer}`;
+                document.getElementById('feedback').className = 'feedback incorrect-feedback';
+            }
+            
+            updateScore();
+        }
+
+        function checkAnswerWrite() {
+            if (answered) return;
+            answered = true;
+            
+            const input = document.getElementById('userInput');
+            if (!input) return;
+            
+            const userAnswer = input.value;
+            score.total++;
+            
+            if (isAnswerCorrect(userAnswer, correctAnswer)) {
+                score.correct++;
+                score.streak++;
+                document.getElementById('feedback').textContent = '✓ Excellent ! 🎉';
+                document.getElementById('feedback').className = 'feedback correct-feedback';
+                createConfetti();
+                flashScreen();
+            } else {
+                score.streak = 0;
+                shakeContainer();
+                document.getElementById('feedback').textContent = `✗ La bonne réponse : ${correctAnswer}`;
+                document.getElementById('feedback').className = 'feedback incorrect-feedback';
+            }
+            
+            updateScore();
+        }
+
+        function checkAnswerComplete() {
+            if (answered) return;
+            answered = true;
+            
+            const input1 = document.getElementById('input1');
+            const input2 = document.getElementById('input2');
+            const input3 = document.getElementById('input3');
+            
+            if (!input1 || !input2 || !input3) return;
+            
+            score.total++;
+            
+            const correct1 = isAnswerCorrect(input1.value, correctAnswer.infinitive);
+            const correct2 = isAnswerCorrect(input2.value, correctAnswer.past);
+            const correct3 = isAnswerCorrect(input3.value, correctAnswer.participle);
+            
+            if (correct1 && correct2 && correct3) {
+                score.correct++;
+                score.streak++;
+                document.getElementById('feedback').textContent = '✓ Tout est correct ! Bravo ! 🎉';
+                document.getElementById('feedback').className = 'feedback correct-feedback';
+                createConfetti();
+                flashScreen();
+            } else {
+                score.streak = 0;
+                shakeContainer();
+                let msg = '✗ Réponses correctes : ';
+                msg += `Infinitif: ${correctAnswer.infinitive}, `;
+                msg += `Prétérit: ${correctAnswer.past}, `;
+                msg += `Participe: ${correctAnswer.participle}`;
+                document.getElementById('feedback').textContent = msg;
+                document.getElementById('feedback').className = 'feedback incorrect-feedback';
+            }
+            
+            updateScore();
+        }
+
+        function updateScore() {
+            document.getElementById('correct').textContent = score.correct;
+            document.getElementById('total').textContent = score.total;
+            document.getElementById('streak').textContent = score.streak;
+        }
+
+        function resetGame() {
+            score = {correct: 0, total: 0, streak: 0};
+            updateScore();
+            nextQuestion();
+        }
+
+        nextQuestion();
+    </script>
+</body>
+</html>
